@@ -4740,20 +4740,15 @@
   },
   {
     "id": 416,
-    "question": "In the film, what rhyme does Seamus try to use to turn water into rum?",
+    "question": "In the film, what pseudo incantation does Seamus try to use to turn water into rum?",
     "image_url": null,
     "answer_groups": [
       [
+        "eye",
         "rabbit",
-        "harp"
-      ],
-      [
-        "rabbit",
-        "hum"
-      ],
-      [
-        "harp",
-        "hum"
+        "hum",
+        "water",
+        "rum"
       ]
     ]
   },
@@ -4813,7 +4808,7 @@
   },
   {
     "id": 421,
-    "question": "In what part of Hogwarts does the troll surprise Hermione before Harry and Ron rescue her?",
+    "question": "In what location in Hogwarts does the troll surprise Hermione before Harry and Ron rescue her?",
     "image_url": null,
     "answer_groups": [
       [
@@ -4840,6 +4835,18 @@
       ],
       [
         "burn"
+      ],
+      [
+        "ignites"
+      ],
+      [
+        "burns"
+      ],
+      [
+        "burning"
+      ],
+      [
+        "flames"
       ]
     ]
   },
@@ -4914,6 +4921,18 @@
     "answer_groups": [
       [
         "trunk"
+      ],
+      [
+        "box"
+      ],
+      [
+        "cage"
+      ],
+      [
+        "chest"
+      ],
+      [
+        "crate"
       ]
     ]
   },
@@ -5040,6 +5059,9 @@
       ],
       [
         "indirect"
+      ],
+      [
+        "ghost"
       ]
     ]
   },
@@ -5062,7 +5084,6 @@
     "image_url": null,
     "answer_groups": [
       [
-        "oculus",
         "reparo"
       ]
     ]
@@ -5128,12 +5149,15 @@
       [
         "wingardium",
         "leviosa"
+      ],
+      [
+        "levitation"
       ]
     ]
   },
   {
     "id": 448,
-    "question": "What make and model is Harry's first broomstick?",
+    "question": "What make / model is Harry's first broomstick?",
     "image_url": null,
     "answer_groups": [
       [
@@ -5179,11 +5203,11 @@
   },
   {
     "id": 452,
-    "question": "What is the third challenge guarding the Philosopher's Stone, where the friends must take the places of pieces?",
+    "question": "Which professor created the Philosopher's Stone protection riddle involving only bottles and logic?",
     "image_url": null,
     "answer_groups": [
       [
-        "chess"
+        "snape"
       ]
     ]
   },
@@ -5364,15 +5388,9 @@
     "answer_groups": [
       [
         "sunshine",
-        "daisies"
-      ],
-      [
+        "daisies",
         "butter",
         "mellow"
-      ],
-      [
-        "stupid",
-        "rat"
       ]
     ]
   },
@@ -5391,7 +5409,7 @@
   },
   {
     "id": 470,
-    "question": "What is Professor Dumbledore's first name?",
+    "question": "What is Professor Dumbledore's (commonly used) first name?",
     "image_url": null,
     "answer_groups": [
       [
@@ -5465,15 +5483,15 @@
       ],
       [
         "muggle",
+        "dad"
+      ],
+      [
+        "muggle",
         "heritage"
       ],
       [
         "muggle",
         "lineage"
-      ],
-      [
-        "father",
-        "name"
       ]
     ]
   },
@@ -5501,6 +5519,9 @@
       ],
       [
         "captain"
+      ],
+      [
+        "winning"
       ]
     ]
   },
@@ -5595,11 +5616,9 @@
     "image_url": null,
     "answer_groups": [
       [
-        "left",
         "forearm"
       ],
       [
-        "left",
         "arm"
       ]
     ]
@@ -5845,6 +5864,12 @@
       [
         "mean",
         "harm"
+      ],
+      [
+        "intention"
+      ],
+      [
+        "intent"
       ]
     ]
   },
@@ -6335,6 +6360,10 @@
       [
         "international",
         "cooperation"
+      ],
+      [
+        "international",
+        "co-operation"
       ]
     ]
   },
@@ -10562,6 +10591,624 @@
       [
         "free",
         "elf"
+      ]
+    ]
+  },
+  {
+    "id": 905,
+    "question": "Which spell opens a locked chest or container?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "cistem",
+        "aperio"
+      ]
+    ]
+  },
+  {
+    "id": 906,
+    "question": "Which spell opens the secret passage behind the One-Eyed Witch statue at Hogwarts?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "dissendium"
+      ]
+    ]
+  },
+  {
+    "id": 907,
+    "question": "What is Dumbledore’s favourite Muggle sweet?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "sherbet",
+        "lemon"
+      ],
+      [
+        "lemon",
+        "sherbet"
+      ]
+    ]
+  },
+  {
+    "id": 908,
+    "question": "Which elderly historian spoke to Rita Skeeter about Dumbledore’s childhood and Grindelwald?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "bathilda",
+        "bagshot"
+      ]
+    ]
+  },
+  {
+    "id": 909,
+    "question": "Which magical creature has a horn containing an explosive substance?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "erumpent"
+      ]
+    ]
+  },
+  {
+    "id": 910,
+    "question": "What happens when an Erumpent horn is pierced?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "explosion"
+      ],
+      [
+        "explodes"
+      ],
+      [
+        "explode"
+      ]
+    ]
+  },
+  {
+    "id": 911,
+    "question": "What kind of creature is Fawkes?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "phoenix"
+      ]
+    ]
+  },
+  {
+    "id": 912,
+    "question": "Which magical bird has a song that can drive listeners insane?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "fwooper"
+      ]
+    ]
+  },
+  {
+    "id": 913,
+    "question": "Which magical creature resembles a hedgehog and suspects people offering it food of trying to trap it?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "knarl"
+      ]
+    ]
+  },
+  {
+    "id": 914,
+    "question": "What kind of magical creature does Hagrid especially enjoy raising?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "dragon"
+      ],
+      [
+        "dragons"
+      ]
+    ]
+  },
+  {
+    "id": 915,
+    "question": "What colour is unicorn blood?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "silver"
+      ],
+      [
+        "silvery"
+      ]
+    ]
+  },
+  {
+    "id": 916,
+    "question": "According to Hagrid, what does drinking unicorn blood do?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "stay",
+        "alive"
+      ],
+      [
+        "remain",
+        "alive"
+      ],
+      [
+        "keeps",
+        "alive"
+      ],
+      [
+        "keep",
+        "alive"
+      ],
+      [
+        "survive"
+      ]
+    ]
+  },
+  {
+    "id": 917,
+    "question": "Which wandmaker possessed the Elder Wand before Grindelwald stole it?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "gregorovitch"
+      ],
+      [
+        "mykew",
+        "gregorovitch"
+      ]
+    ]
+  },
+  {
+    "id": 918,
+    "question": "What did Tom Riddle ask Professor Slughorn about as a student?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "horcrux"
+      ],
+      [
+        "horcruxes"
+      ]
+    ]
+  },
+  {
+    "id": 919,
+    "question": "What was the name of the orphanage where Tom Riddle grew up?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "wools",
+        "orphanage"
+      ],
+      [
+        "wools"
+      ]
+    ]
+  },
+  {
+    "id": 920,
+    "question": "Who is the drummer of the Weird Sisters?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "orsino",
+        "thruston"
+      ],
+      [
+        "orsino"
+      ]
+    ]
+  },
+  {
+    "id": 921,
+    "question": "Whom did Dumbledore defeat to win the Elder Wand?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "gellert",
+        "grindelwald"
+      ],
+      [
+        "grindelwald"
+      ]
+    ]
+  },
+  {
+    "id": 922,
+    "question": "Which dark wizard was once a close friend of Albus Dumbledore?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "gellert",
+        "grindelwald"
+      ],
+      [
+        "grindelwald"
+      ]
+    ]
+  },
+  {
+    "id": 923,
+    "question": "What type of magical being is Peeves?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "poltergeist"
+      ]
+    ]
+  },
+  {
+    "id": 924,
+    "question": "Which Hogwarts ghost was killed by the Basilisk?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "moaning",
+        "myrtle"
+      ],
+      [
+        "myrtle"
+      ]
+    ]
+  },
+  {
+    "id": 925,
+    "question": "Which ghostly society rejected Nearly Headless Nick for not being completely headless?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "headless",
+        "hunt"
+      ]
+    ]
+  },
+  {
+    "id": 926,
+    "question": "Where at Hogwarts did Nearly Headless Nick hold his 500th Deathday Party?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "dungeons"
+      ],
+      [
+        "dungeon"
+      ]
+    ]
+  },
+  {
+    "id": 927,
+    "question": "What is the name of the choir led by Professor Flitwick in the films?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "frog",
+        "choir"
+      ]
+    ]
+  },
+  {
+    "id": 928,
+    "question": "Which wandmaker supplied wands to generations of Hogwarts students?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "ollivander"
+      ],
+      [
+        "garrick",
+        "ollivander"
+      ]
+    ]
+  },
+  {
+    "id": 929,
+    "question": "Who owns Honeydukes in Hogsmeade?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "ambrosius",
+        "flume"
+      ],
+      [
+        "flume"
+      ]
+    ]
+  },
+  {
+    "id": 930,
+    "question": "What is the name of the tea shop in Hogsmeade where Harry and Cho go on a date?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "madam",
+        "puddifoots"
+      ],
+      [
+        "puddifoots",
+        "tea",
+        "shop"
+      ]
+    ]
+  },
+  {
+    "id": 931,
+    "question": "Which Hogwarts student went on a Valentine’s Day date with Harry at Madam Puddifoot’s?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "cho",
+        "chang"
+      ],
+      [
+        "cho"
+      ]
+    ]
+  },
+  {
+    "id": 932,
+    "question": "Who was the Hogwarts headmaster immediately before Albus Dumbledore?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "armando",
+        "dippet"
+      ],
+      [
+        "dippet"
+      ]
+    ]
+  },
+  {
+    "id": 933,
+    "question": "Which portrait replaced the Fat Lady as Gryffindor Tower’s guardian after Sirius Black attacked her portrait?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "sir",
+        "cadogan"
+      ],
+      [
+        "cadogan"
+      ]
+    ]
+  },
+  {
+    "id": 934,
+    "question": "Whose portrait did Hermione carry in her beaded bag during the Horcrux hunt?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "phineas",
+        "nigellus",
+        "black"
+      ],
+      [
+        "phineas",
+        "nigellus"
+      ]
+    ]
+  },
+  {
+    "id": 935,
+    "question": "Who sealed the barrier to Platform Nine and Three-Quarters to stop Harry and Ron boarding the train?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "dobby"
+      ]
+    ]
+  },
+  {
+    "id": 936,
+    "question": "Which professor confronted Harry and Ron after they arrived at Hogwarts in a flying car?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "snape"
+      ],
+      [
+        "severus",
+        "snape"
+      ]
+    ]
+  },
+  {
+    "id": 937,
+    "question": "What was Remus Lupin’s nickname on the Marauder’s Map?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "moony"
+      ]
+    ]
+  },
+  {
+    "id": 938,
+    "question": "Which Triwizard champion partly transformed his head into that of a shark during the second task?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "viktor",
+        "krum"
+      ],
+      [
+        "krum"
+      ]
+    ]
+  },
+  {
+    "id": 939,
+    "question": "Who took Neville’s Remembrall during the first flying lesson?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "draco",
+        "malfoy"
+      ],
+      [
+        "draco"
+      ],
+      [
+        "malfoy"
+      ]
+    ]
+  },
+  {
+    "id": 940,
+    "question": "What colour are Madam Hooch’s eyes in the books?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "yellow"
+      ]
+    ]
+  },
+  {
+    "id": 941,
+    "question": "What object belonging to Alastor Moody did Harry find in Umbridge’s Ministry office?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "moodys",
+        "magical",
+        "eye"
+      ],
+      [
+        "mad",
+        "eye",
+        "moodys",
+        "eye"
+      ],
+      [
+        "magical",
+        "eye"
+      ]
+    ]
+  },
+  {
+    "id": 942,
+    "question": "Who taught Care of Magical Creatures before Hagrid?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "silvanus",
+        "kettleburn"
+      ],
+      [
+        "kettleburn"
+      ]
+    ]
+  },
+  {
+    "id": 943,
+    "question": "Which former professor’s office did Slughorn request when he returned to Hogwarts?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "galatea",
+        "merrythought"
+      ],
+      [
+        "merrythought"
+      ]
+    ]
+  },
+  {
+    "id": 944,
+    "question": "How many years had Trelawney taught at Hogwarts when Umbridge inspected her?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "sixteen"
+      ],
+      [
+        "16"
+      ],
+      [
+        "sixteen",
+        "years"
+      ],
+      [
+        "16",
+        "years"
+      ]
+    ]
+  },
+  {
+    "id": 945,
+    "question": "Which young Gryffindor was killed during the Battle of Hogwarts after returning to fight?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "colin",
+        "creevey"
+      ],
+      [
+        "colin"
+      ]
+    ]
+  },
+  {
+    "id": 946,
+    "question": "Who killed Bellatrix Lestrange?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "molly",
+        "weasley"
+      ],
+      [
+        "molly"
+      ]
+    ]
+  },
+  {
+    "id": 947,
+    "question": "What did Percy Weasley call himself when apologising to his family during the Battle of Hogwarts?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "idiot"
+      ],
+      [
+        "an",
+        "idiot"
+      ],
+      [
+        "i",
+        "was",
+        "an",
+        "idiot"
+      ]
+    ]
+  },
+  {
+    "id": 948,
+    "question": "What does Harry do to the Elder Wand at the end of the final film?",
+    "image_url": null,
+    "answer_groups": [
+      [
+        "snaps",
+        "wand"
+      ],
+      [
+        "breaks",
+        "wand"
+      ],
+      [
+        "snaps",
+        "elder",
+        "wand"
+      ],
+      [
+        "breaks",
+        "elder",
+        "wand"
       ]
     ]
   }
