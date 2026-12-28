@@ -26,7 +26,7 @@ HELP_TOPICS: dict[str, dict[str, object]] = {
                         "• Complete the Sorting/Housing Quiz when it is available.\n"
                         "• Use `/profile` to view your Hogwarts profile.\n"
                         "• Use `/shop` to spend Galleons on magical items.\n"
-                        "• Use the public reaction-role menus to choose optional roles like identity, pings, colors, and Quidditch position.",
+                        "• Use the public role menus for identity, pings, house colour dropdowns, and Quidditch position.",
                     ),
                     (
                         "Your Hogwarts life",
@@ -126,7 +126,7 @@ HELP_TOPICS: dict[str, dict[str, object]] = {
                     ),
                     (
                         "House colors",
-                        "Choose one color variant for your house style.",
+                        "Choose one of your House’s 12 colours from its dropdown. Select another to replace it, or choose Remove my colour to return to your normal House colour. Affinities are cosmetic, not a change of House.",
                     ),
                     (
                         "Quidditch positions",

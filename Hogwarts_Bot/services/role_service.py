@@ -35,7 +35,11 @@ from domain.role_registry import (
     zodiac_role_key_for_sign,
 )
 from repositories.guild_role_repository import GuildRoleRepository
+from repositories.bot_state_repository import BotStateRepository
+from domain.house_colour_palette import COLOUR_ROLE_KEYS, ENHANCED_COLOURS_FEATURE, migration_state_key
 
+
+_LOOKUP_ROLE = object()
 
 HOUSE_COLOR_GROUPS = {
     ROLE_GROUP_HOUSE_COLOR_GRYFFINDOR,
@@ -78,6 +82,9 @@ class RoleService:
     def __init__(self, role_repo: GuildRoleRepository):
         self.role_repo = role_repo
 
+    def colours_active(self, guild_id: int) -> bool:
+        return BotStateRepository(self.role_repo.conn).get_value(migration_state_key(guild_id)) == "active"
+
     async def sync_all_managed_roles(self, guild: discord.Guild) -> dict[str, list[str]]:
         created: list[str] = []
         updated: list[str] = []
@@ -85,6 +92,8 @@ class RoleService:
         failed: list[str] = []
 
         for role_def in get_all_managed_role_definitions():
+            if role_def.key in COLOUR_ROLE_KEYS and not self.colours_active(guild.id):
+                continue
             try:
                 _, status = await self.ensure_role(guild, role_def.key)
                 if status == "created":
@@ -93,13 +102,18 @@ class RoleService:
                     updated.append(role_def.name)
                 else:
                     found.append(role_def.name)
+            except ValueError as exc:
+                failed.append(f"{role_def.name} ({exc})")
             except discord.Forbidden:
                 failed.append(f"{role_def.name} (missing permissions or bad role hierarchy)")
             except discord.HTTPException as exc:
                 failed.append(f"{role_def.name} ({exc})")
 
         try:
-            await self.reorder_managed_roles(guild)
+            # Leave the old colour hierarchy alone until the administrator
+            # explicitly confirms migration.
+            if self.colours_active(guild.id):
+                await self.reorder_managed_roles(guild)
         except discord.Forbidden:
             failed.append("Role hierarchy reorder failed (missing permissions or bad role hierarchy)")
         except discord.HTTPException as exc:
@@ -116,10 +130,20 @@ class RoleService:
         self,
         guild: discord.Guild,
         role_key: str,
+        *, existing_role=_LOOKUP_ROLE,
     ) -> tuple[discord.Role, str]:
         role_def = get_role_definition(role_key)
-        role = self.get_role(guild, role_key)
+        role = self.get_role(guild, role_key) if existing_role is _LOOKUP_ROLE else existing_role
 
+        is_colour = role_key in COLOUR_ROLE_KEYS
+        if is_colour:
+            if ENHANCED_COLOURS_FEATURE not in guild.features:
+                raise ValueError("Enhanced Role Styles is not enabled")
+            if role is not None:
+                bot_member = self._get_bot_member(guild)
+                if (role.managed or role.is_default() or role.permissions.value
+                        or bot_member is None or role >= bot_member.top_role):
+                    raise ValueError(f"Unsafe or unmanageable existing colour role: {role.name}")
         desired_permissions = self._permissions_for_role(role_def.key)
         role_kwargs = {
             "name": role_def.name,
@@ -128,6 +152,12 @@ class RoleService:
             "hoist": role_def.hoist,
             "reason": "Hogwarts Bot role sync",
         }
+        if is_colour:
+            # American aliases are deliberate: discord.py 2.6+ uses them to
+            # serialize explicit None (clear secondary/tertiary colours).
+            role_kwargs["secondary_color"] = role_def.secondary_color
+            role_kwargs["tertiary_color"] = None
+            role_kwargs["permissions"] = discord.Permissions.none()
         if desired_permissions is not None:
             role_kwargs["permissions"] = desired_permissions
 
@@ -137,7 +167,7 @@ class RoleService:
             return role, "created"
 
         if self._needs_edit(role, role_def):
-            await role.edit(**role_kwargs)
+            role = await role.edit(**role_kwargs) or role
             self.role_repo.upsert_mapping(guild.id, role_key, role.id, role.name)
             return role, "updated"
 
@@ -215,6 +245,8 @@ class RoleService:
 
         managed_roles: list[tuple[discord.Role, str, str]] = []
         for role_def in get_all_managed_role_definitions():
+            if role_def.key in COLOUR_ROLE_KEYS and not self.colours_active(guild.id):
+                continue
             role = self.get_role(guild, role_def.key)
             if role is None:
                 continue
@@ -331,6 +363,10 @@ class RoleService:
             [
                 role.name != role_def.name,
                 role.colour.value != role_def.color,
+                role_def.key in COLOUR_ROLE_KEYS and (
+                    (role.secondary_colour.value if role.secondary_colour else None) != role_def.secondary_color
+                    or role.tertiary_colour is not None
+                ),
                 role.mentionable != role_def.mentionable,
                 role.hoist != role_def.hoist,
                 self._permissions_for_role(role_def.key) is not None

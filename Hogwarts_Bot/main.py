@@ -80,10 +80,14 @@ class HogwartsBot(commands.Bot):
                 return
 
         try:
-            with database.connect() as conn:
-                role_repo = GuildRoleRepository(conn)
-                role_service = RoleService(role_repo)
-                result = await role_service.sync_all_managed_roles(guild)
+            cog = self.get_cog("ReactionRolesCog")
+            if cog is None:
+                raise RuntimeError("Reaction role cog missing")
+            async with cog.colour_locks[guild.id]:
+                with database.connect() as conn:
+                    role_repo = GuildRoleRepository(conn)
+                    role_service = RoleService(role_repo)
+                    result = await role_service.sync_all_managed_roles(guild)
 
             logging.info(
                 "Role sync complete. created=%s updated=%s found=%s failed=%s",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from domain.house_colour_palette import PALETTES
 
 from domain.role_registry import (
     ROLE_GROUP_AGES,
@@ -221,81 +222,16 @@ REACTION_ROLE_GROUPS: tuple[ReactionRoleGroup, ...] = (
             ReactionRoleOption(ROLE_KEY_CHAT_REVIVE, emoji_unicode="💬"),
         ),
     ),
-    ReactionRoleGroup(
-        key="slytherin_colors",
-        role_group=ROLE_GROUP_HOUSE_COLOR_SLYTHERIN,
-        multi_select=False,
-        banner_filename="slytherin_colours.png",
-        house_name="Slytherin",
-        options=(
-            ReactionRoleOption("slyth_color_emerald", emoji_unicode="1️⃣"),
-            ReactionRoleOption("slyth_color_jade", emoji_unicode="2️⃣"),
-            ReactionRoleOption("slyth_color_forest", emoji_unicode="3️⃣"),
-            ReactionRoleOption("slyth_color_moss", emoji_unicode="4️⃣"),
-            ReactionRoleOption("slyth_color_serpent", emoji_unicode="5️⃣"),
-            ReactionRoleOption("slyth_color_pine", emoji_unicode="6️⃣"),
-            ReactionRoleOption("slyth_color_olive", emoji_unicode="7️⃣"),
-            ReactionRoleOption("slyth_color_malachite", emoji_unicode="8️⃣"),
-            ReactionRoleOption("slyth_color_sea", emoji_unicode="9️⃣"),
-            ReactionRoleOption("slyth_color_sage", emoji_unicode="🔟"),
-        ),
-    ),
-    ReactionRoleGroup(
-        key="ravenclaw_colors",
-        role_group=ROLE_GROUP_HOUSE_COLOR_RAVENCLAW,
-        multi_select=False,
-        banner_filename="ravenclaw_colours.png",
-        house_name="Ravenclaw",
-        options=(
-            ReactionRoleOption("raven_color_royal", emoji_unicode="1️⃣"),
-            ReactionRoleOption("raven_color_sapphire", emoji_unicode="2️⃣"),
-            ReactionRoleOption("raven_color_cobalt", emoji_unicode="3️⃣"),
-            ReactionRoleOption("raven_color_azure", emoji_unicode="4️⃣"),
-            ReactionRoleOption("raven_color_cerulean", emoji_unicode="5️⃣"),
-            ReactionRoleOption("raven_color_midnight", emoji_unicode="6️⃣"),
-            ReactionRoleOption("raven_color_storm", emoji_unicode="7️⃣"),
-            ReactionRoleOption("raven_color_ice", emoji_unicode="8️⃣"),
-            ReactionRoleOption("raven_color_steel", emoji_unicode="9️⃣"),
-            ReactionRoleOption("raven_color_twilight", emoji_unicode="🔟"),
-        ),
-    ),
-    ReactionRoleGroup(
-        key="hufflepuff_colors",
-        role_group=ROLE_GROUP_HOUSE_COLOR_HUFFLEPUFF,
-        multi_select=False,
-        banner_filename="hufflepuff_colours.png",
-        house_name="Hufflepuff",
-        options=(
-            ReactionRoleOption("huff_color_gold", emoji_unicode="1️⃣"),
-            ReactionRoleOption("huff_color_honey", emoji_unicode="2️⃣"),
-            ReactionRoleOption("huff_color_amber", emoji_unicode="3️⃣"),
-            ReactionRoleOption("huff_color_mustard", emoji_unicode="4️⃣"),
-            ReactionRoleOption("huff_color_saffron", emoji_unicode="5️⃣"),
-            ReactionRoleOption("huff_color_sunburst", emoji_unicode="6️⃣"),
-            ReactionRoleOption("huff_color_wheat", emoji_unicode="7️⃣"),
-            ReactionRoleOption("huff_color_butter", emoji_unicode="8️⃣"),
-            ReactionRoleOption("huff_color_bronze", emoji_unicode="9️⃣"),
-            ReactionRoleOption("huff_color_caramel", emoji_unicode="🔟"),
-        ),
-    ),
-    ReactionRoleGroup(
-        key="gryffindor_colors",
-        role_group=ROLE_GROUP_HOUSE_COLOR_GRYFFINDOR,
-        multi_select=False,
-        banner_filename="gryffindor_colours.png",
-        house_name="Gryffindor",
-        options=(
-            ReactionRoleOption("gryff_color_crimson", emoji_unicode="1️⃣"),
-            ReactionRoleOption("gryff_color_scarlet", emoji_unicode="2️⃣"),
-            ReactionRoleOption("gryff_color_ember", emoji_unicode="3️⃣"),
-            ReactionRoleOption("gryff_color_ruby", emoji_unicode="4️⃣"),
-            ReactionRoleOption("gryff_color_garnet", emoji_unicode="5️⃣"),
-            ReactionRoleOption("gryff_color_burgundy", emoji_unicode="6️⃣"),
-            ReactionRoleOption("gryff_color_wine", emoji_unicode="7️⃣"),
-            ReactionRoleOption("gryff_color_rosewood", emoji_unicode="8️⃣"),
-            ReactionRoleOption("gryff_color_brick", emoji_unicode="9️⃣"),
-            ReactionRoleOption("gryff_color_phoenix", emoji_unicode="🔟"),
-        ),
+    *(
+        ReactionRoleGroup(
+            key=f"{house.lower()}_colors",
+            role_group=f"house_colors_{house.lower()}",
+            multi_select=False,
+            banner_filename=f"{house.lower()}_colours.png",
+            house_name=house,
+            options=tuple(ReactionRoleOption(entry.key) for entry in PALETTES[house]),
+        )
+        for house in ("Slytherin", "Ravenclaw", "Hufflepuff", "Gryffindor")
     ),
     ReactionRoleGroup(
         key="quidditch_positions",

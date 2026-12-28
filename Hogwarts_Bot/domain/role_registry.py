@@ -11,6 +11,7 @@ class ManagedRoleDefinition:
     group: str
     mentionable: bool = False
     hoist: bool = False
+    secondary_color: int | None = None
 
 
 ROLE_GROUP_YEARS = "years"
@@ -305,6 +306,23 @@ def _build_role_definitions() -> list[ManagedRoleDefinition]:
         ]
     )
 
+    from domain.house_colour_palette import PALETTES
+    for house, entries in PALETTES.items():
+        for entry in entries:
+            defs.append(ManagedRoleDefinition(
+                key=entry.key,
+                name=f"{house} | {entry.name}",
+                color=entry.primary,
+                group=HOUSE_COLOR_GROUP_BY_NAME[house],
+                secondary_color=entry.secondary,
+            ))
+
+    return defs
+
+
+def _legacy_colour_definitions() -> list[ManagedRoleDefinition]:
+    """Exact pre-overhaul identities. Never create or sync these roles."""
+    defs: list[ManagedRoleDefinition] = []
     defs.extend(
         [
             ManagedRoleDefinition("gryff_color_crimson", "Gryffindor • Crimson", 0x7F1D1D, ROLE_GROUP_HOUSE_COLOR_GRYFFINDOR),
@@ -366,6 +384,12 @@ def _build_role_definitions() -> list[ManagedRoleDefinition]:
     )
 
     return defs
+
+
+LEGACY_COLOUR_DEFINITIONS = tuple(_legacy_colour_definitions())
+LEGACY_COLOUR_KEYS = {role.key for role in LEGACY_COLOUR_DEFINITIONS}
+LEGACY_COLOUR_NAMES = {role.name for role in LEGACY_COLOUR_DEFINITIONS}
+HOUSE_COLOUR_GROUPS = frozenset(HOUSE_COLOR_GROUP_BY_NAME.values())
 
 
 ALL_ROLE_DEFINITIONS = _build_role_definitions()

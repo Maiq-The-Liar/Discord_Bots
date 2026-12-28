@@ -7,6 +7,9 @@ from pathlib import Path
 import discord
 
 from domain.role_registry import HOUSE_NAMES, get_role_definition
+from domain.house_colour_palette import PALETTES, COLOUR_MENU_KEYS, COLOUR_ROLE_KEYS
+from services.colour_palette_render import render_palette
+from bot.colour_picker import HouseColourView
 from domain.reaction_role_registry import (
     ReactionRoleGroup,
     ReactionRoleOption,
@@ -38,8 +41,14 @@ class ReactionRoleService:
         self,
         guild: discord.Guild,
         channel: discord.TextChannel,
+        colour_handler,
     ) -> dict[str, int]:
-        await self.role_service.sync_all_managed_roles(guild)
+        if not self.role_service.colours_active(guild.id):
+            raise ValueError("Run /overhaul_colours confirm:True first to activate the new House palette.")
+        result = await self.role_service.sync_all_managed_roles(guild)
+        if result["failed"]:
+            raise ValueError("Role sync failed: " + "; ".join(result["failed"]))
+        await self.reconcile_guild_memberships(guild)
         self.reaction_repo.set_channel(guild.id, channel.id)
 
         deleted = await self._clear_channel(channel)
@@ -47,6 +56,14 @@ class ReactionRoleService:
 
         posted = 0
         for group in get_reaction_role_groups():
+            if group.house_name:
+                files, embeds = self.build_colour_payload(guild, group)
+                message = await channel.send(files=files, embeds=embeds,
+                    view=HouseColourView(group.house_name, colour_handler),
+                    allowed_mentions=discord.AllowedMentions.none())
+                self.reaction_repo.add_message_mapping(guild.id, group.key, channel.id, message.id)
+                posted += 1
+                continue
             file, embeds = self.build_message_payload(guild, group.key)
             message = await channel.send(
                 file=file,
@@ -82,6 +99,122 @@ class ReactionRoleService:
 
         return file, [banner_embed, text_embed]
 
+    def colour_embeds(self, guild, group):
+        house = group.house_name
+        palette_file = f"{house.lower()}_palette.png"
+        banner = discord.Embed(color=PALETTES[house][0].primary)
+        banner.set_image(url=f"attachment://{group.banner_filename}")
+        counts = self.reaction_repo.count_memberships_for_group(guild.id, group.key)
+        lines = []
+        for entry in PALETTES[house]:
+            role = self.role_service.get_role(guild, entry.key)
+            name = role.mention if role else entry.name
+            lines.append(f"{name} — `{counts.get(entry.key, 0)}`")
+        body = discord.Embed(
+            title=f"{house} • Colour Collection",
+            description="Choose one colour from the dropdown. Affinities express a connection to another House without changing your House.\n\n" + "\n".join(lines),
+            color=PALETTES[house][0].primary,
+        )
+        body.set_image(url=f"attachment://{palette_file}")
+        body.set_footer(text="12 colours • 3 solids • 9 gradients | Select one or remove your colour")
+        return [banner, body]
+
+    def build_colour_payload(self, guild, group):
+        files = [
+            discord.File(self.roles_image_dir / group.banner_filename, filename=group.banner_filename),
+            discord.File(render_palette(group.house_name), filename=f"{group.house_name.lower()}_palette.png"),
+        ]
+        return files, self.colour_embeds(guild, group)
+
+    def _colour_channel(self, guild, group, fallback_channel=None):
+        mapping = self.reaction_repo.get_message_mapping_for_group(guild.id, group.key)
+        channel = guild.get_channel(int(mapping["channel_id"])) if mapping else None
+        if not isinstance(channel, discord.TextChannel):
+            channel = fallback_channel
+        if not isinstance(channel, discord.TextChannel):
+            stored = self.reaction_repo.get_channel(guild.id)
+            channel = guild.get_channel(int(stored["channel_id"])) if stored else None
+        if not isinstance(channel, discord.TextChannel):
+            raise ValueError(f"No role menu channel found for {group.house_name}. Supply channel in the command.")
+        perms = channel.permissions_for(guild.me)
+        if not (perms.view_channel and perms.send_messages and perms.read_message_history
+                and perms.manage_messages and perms.attach_files and perms.embed_links):
+            raise ValueError(f"Missing permissions in #{channel.name}: need view/send/history/manage messages/attach files/embed links.")
+        return channel, mapping
+
+    async def validate_colour_menus(self, guild, fallback_channel=None):
+        # Validate before creating/deleting roles. Never edit another author's message.
+        for key in COLOUR_MENU_KEYS:
+            group = get_reaction_role_group(key)
+            channel, mapping = self._colour_channel(guild, group, fallback_channel)
+            if mapping and int(mapping["channel_id"]) == channel.id:
+                try:
+                    message = await channel.fetch_message(int(mapping["message_id"]))
+                except discord.NotFound:
+                    continue
+                if message.author.id != self.bot.user.id:
+                    raise ValueError(f"Stored {group.house_name} colour message was not authored by this bot.")
+
+    async def rebuild_colour_menus(self, guild, colour_handler, fallback_channel=None):
+        posted = 0
+        for key in COLOUR_MENU_KEYS:
+            group = get_reaction_role_group(key)
+            channel, mapping = self._colour_channel(guild, group, fallback_channel)
+            message = None
+            if mapping and int(mapping["channel_id"]) == channel.id:
+                try:
+                    message = await channel.fetch_message(int(mapping["message_id"]))
+                except discord.NotFound:
+                    pass
+            if message and message.author.id != self.bot.user.id:
+                raise ValueError(f"Stored {group.house_name} colour message is not owned by this bot.")
+            files, embeds = self.build_colour_payload(guild, group)
+            view = HouseColourView(group.house_name, colour_handler)
+            if message is None:
+                message = await channel.send(files=files, embeds=embeds, view=view,
+                                             allowed_mentions=discord.AllowedMentions.none())
+            else:
+                await message.edit(attachments=files, embeds=embeds, view=view,
+                                   allowed_mentions=discord.AllowedMentions.none())
+                # Remove the obsolete numbered reactions after the picker is replaced.
+                if message.reactions:
+                    await message.clear_reactions()
+            self.reaction_repo.add_message_mapping(guild.id, key, channel.id, message.id)
+            posted += 1
+        return posted
+
+    async def reconcile_colour_memberships(self, guild):
+        rows = []
+        roles_by_id = {
+            role.id: (f"{house.lower()}_colors", entry.key)
+            for house, entries in PALETTES.items() for entry in entries
+            if (role := self.role_service.get_role(guild, entry.key)) is not None
+        }
+        # Count actual assignments, even if an admin manually assigned a wrong-House
+        # colour. Picker choices themselves enforce House and one-colour rules.
+        async for member in guild.fetch_members(limit=None):
+            if member.bot:
+                continue
+            for role in member.roles:
+                if role.id in roles_by_id:
+                    key, role_key = roles_by_id[role.id]
+                    rows.append((guild.id, member.id, key, role_key))
+        conn = self.reaction_repo.conn
+        with conn:
+            conn.executemany("DELETE FROM reaction_role_memberships WHERE guild_id=? AND group_key=?",
+                             [(guild.id, key) for key in COLOUR_MENU_KEYS])
+            conn.executemany("INSERT INTO reaction_role_memberships (guild_id,user_id,group_key,role_key) VALUES (?,?,?,?)", rows)
+        return len(rows)
+
+    def set_colour_membership(self, guild_id, member_id, house, role_key):
+        conn = self.reaction_repo.conn
+        with conn:
+            conn.executemany("DELETE FROM reaction_role_memberships WHERE guild_id=? AND user_id=? AND group_key=?",
+                             [(guild_id, member_id, key) for key in COLOUR_MENU_KEYS])
+            if role_key:
+                conn.execute("INSERT INTO reaction_role_memberships (guild_id,user_id,group_key,role_key) VALUES (?,?,?,?)",
+                             (guild_id, member_id, f"{house.lower()}_colors", role_key))
+
     async def refresh_group_message(self, guild: discord.Guild, group_key: str) -> None:
         mapping = self.reaction_repo.get_message_mapping_for_group(guild.id, group_key)
         if mapping is None:
@@ -96,11 +229,21 @@ class ReactionRoleService:
         except discord.HTTPException:
             return
 
-        _, embeds = self.build_message_payload(guild, group_key)
+        group = get_reaction_role_group(group_key)
+        if group.house_name:
+            if not self.role_service.colours_active(guild.id):
+                return
+            if not any(a.filename == f"{group.house_name.lower()}_palette.png" for a in message.attachments):
+                return  # An old reaction picker awaiting the confirmed overhaul.
+            embeds = self.colour_embeds(guild, group)
+        else:
+            file, embeds = self.build_message_payload(guild, group_key)
+            file.close()
         try:
             await message.edit(
                 embeds=embeds,
-                allowed_mentions=discord.AllowedMentions(roles=True, users=False, everyone=False),
+                attachments=message.attachments,
+                allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
             return
@@ -119,6 +262,8 @@ class ReactionRoleService:
             return
 
         group = get_reaction_role_group(mapping["group_key"])
+        if group.house_name:
+            return  # House colours are now handled by persistent dropdowns.
         option = self._match_option(group, payload.emoji)
         if option is None:
             return
@@ -188,7 +333,6 @@ class ReactionRoleService:
         if role_was_added and option.role_key == "age_below_21":
             await self._send_age_restriction_alert(guild, member)
 
-        await self.clear_invalid_house_color_roles(member)
         await self.refresh_group_message(guild, group.key)
 
     async def handle_reaction_remove(self, payload: discord.RawReactionActionEvent) -> None:
@@ -205,6 +349,8 @@ class ReactionRoleService:
             return
 
         group = get_reaction_role_group(mapping["group_key"])
+        if group.house_name:
+            return  # House colours are now handled by persistent dropdowns.
         option = self._match_option(group, payload.emoji)
         if option is None:
             return
@@ -242,6 +388,8 @@ class ReactionRoleService:
             matched_for_member = 0
             member_role_ids = {role.id for role in member.roles}
             for group in get_reaction_role_groups():
+                if group.house_name:
+                    continue
                 if not self._member_can_use_group(member, group):
                     continue
 
@@ -254,8 +402,18 @@ class ReactionRoleService:
             if matched_for_member:
                 matched_members += 1
 
-        self.reaction_repo.replace_memberships_for_guild(guild.id, memberships)
-        return {"memberships": len(memberships), "members": matched_members}
+        conn = self.reaction_repo.conn
+        groups = [group.key for group in get_reaction_role_groups() if not group.house_name]
+        with conn:
+            conn.executemany("DELETE FROM reaction_role_memberships WHERE guild_id=? AND group_key=?",
+                             [(guild.id, key) for key in groups])
+            conn.executemany("INSERT INTO reaction_role_memberships (guild_id,user_id,group_key,role_key) VALUES (?,?,?,?)",
+                             [(guild.id, user_id, group_key, role_key) for user_id, group_key, role_key in memberships])
+        colour_count = await self.reconcile_colour_memberships(guild) if self.role_service.colours_active(guild.id) else 0
+        matched_members = conn.execute(
+            "SELECT COUNT(DISTINCT user_id) FROM reaction_role_memberships WHERE guild_id=?", (guild.id,)
+        ).fetchone()[0]
+        return {"memberships": len(memberships) + colour_count, "members": matched_members}
 
     async def refresh_all_group_messages(self, guild: discord.Guild) -> int:
         refreshed = 0
@@ -266,23 +424,6 @@ class ReactionRoleService:
             await self.refresh_group_message(guild, group.key)
             refreshed += 1
         return refreshed
-
-    async def clear_invalid_house_color_roles(self, member: discord.Member) -> None:
-        member_house = self._member_house(member)
-        if member_house is None:
-            return
-
-        for group in get_reaction_role_groups():
-            if not group.house_name or group.house_name == member_house:
-                continue
-
-            for option in group.options:
-                role = self.role_service.get_role(member.guild, option.role_key)
-                if role is not None and role in member.roles:
-                    try:
-                        await member.remove_roles(role, reason="Removing other-house colour role")
-                    except discord.HTTPException:
-                        pass
 
     async def _clear_channel(self, channel: discord.TextChannel) -> int:
         deleted = 0
