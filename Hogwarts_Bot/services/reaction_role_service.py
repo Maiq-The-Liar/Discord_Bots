@@ -8,7 +8,6 @@ import discord
 
 from domain.role_registry import HOUSE_NAMES, get_role_definition
 from domain.house_colour_palette import PALETTES, COLOUR_MENU_KEYS, COLOUR_ROLE_KEYS
-from services.colour_palette_render import render_palette
 from bot.colour_picker import HouseColourView
 from domain.reaction_role_registry import (
     ReactionRoleGroup,
@@ -101,7 +100,6 @@ class ReactionRoleService:
 
     def colour_embeds(self, guild, group):
         house = group.house_name
-        palette_file = f"{house.lower()}_palette.png"
         banner = discord.Embed(color=PALETTES[house][0].primary)
         banner.set_image(url=f"attachment://{group.banner_filename}")
         counts = self.reaction_repo.count_memberships_for_group(guild.id, group.key)
@@ -115,14 +113,12 @@ class ReactionRoleService:
             description="Choose one colour from the dropdown. Affinities express a connection to another House without changing your House.\n\n" + "\n".join(lines),
             color=PALETTES[house][0].primary,
         )
-        body.set_image(url=f"attachment://{palette_file}")
         body.set_footer(text="12 colours • 3 solids • 9 gradients | Select one or remove your colour")
         return [banner, body]
 
     def build_colour_payload(self, guild, group):
         files = [
             discord.File(self.roles_image_dir / group.banner_filename, filename=group.banner_filename),
-            discord.File(render_palette(group.house_name), filename=f"{group.house_name.lower()}_palette.png"),
         ]
         return files, self.colour_embeds(guild, group)
 
@@ -230,19 +226,30 @@ class ReactionRoleService:
             return
 
         group = get_reaction_role_group(group_key)
+        attachments = message.attachments
         if group.house_name:
             if not self.role_service.colours_active(guild.id):
                 return
-            if not any(a.filename == f"{group.house_name.lower()}_palette.png" for a in message.attachments):
+            # Identify the current picker by its persistent select component,
+            # not by the old optional palette-image attachment.
+            picker_id = f"hogwarts:colour:v2:{group.house_name.lower()}"
+            if not any(
+                getattr(component, "custom_id", None) == picker_id
+                for row in message.components for component in getattr(row, "children", ())
+            ):
                 return  # An old reaction picker awaiting the confirmed overhaul.
             embeds = self.colour_embeds(guild, group)
+            # Strip the generated preview from existing menus as well, without
+            # deleting the banner, replacing the message or touching its view.
+            old_palette = f"{group.house_name.lower()}_palette.png"
+            attachments = [item for item in attachments if item.filename != old_palette]
         else:
             file, embeds = self.build_message_payload(guild, group_key)
             file.close()
         try:
             await message.edit(
                 embeds=embeds,
-                attachments=message.attachments,
+                attachments=attachments,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
