@@ -152,11 +152,14 @@ class RoleService:
             "hoist": role_def.hoist,
             "reason": "Hogwarts Bot role sync",
         }
-        if is_colour:
+        if is_colour or role_key == ROLE_KEY_HEAD_STUDENT:
             # American aliases are deliberate: discord.py 2.6+ uses them to
             # serialize explicit None (clear secondary/tertiary colours).
+            # Head Student has no colour or gradient so its members display
+            # the colour of their next coloured role in the hierarchy.
             role_kwargs["secondary_color"] = role_def.secondary_color
             role_kwargs["tertiary_color"] = None
+        if is_colour:
             role_kwargs["permissions"] = discord.Permissions.none()
         if desired_permissions is not None:
             role_kwargs["permissions"] = desired_permissions
@@ -363,8 +366,8 @@ class RoleService:
             [
                 role.name != role_def.name,
                 role.colour.value != role_def.color,
-                role_def.key in COLOUR_ROLE_KEYS and (
-                    (role.secondary_colour.value if role.secondary_colour else None) != role_def.secondary_color
+                (role_def.key in COLOUR_ROLE_KEYS or role_def.key == ROLE_KEY_HEAD_STUDENT) and (
+                    (role.secondary_colour.value if role.secondary_colour is not None else None) != role_def.secondary_color
                     or role.tertiary_colour is not None
                 ),
                 role.mentionable != role_def.mentionable,

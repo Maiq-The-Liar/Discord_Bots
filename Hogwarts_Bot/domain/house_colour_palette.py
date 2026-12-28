@@ -10,16 +10,16 @@ class PaletteEntry:
     detail: str
 
 # Primary colours retain the relevant House hue. Affinity accents use
-# stronger, more saturated secondary House colours.
+# distinctive secondary House colours with a slightly softened saturation.
 # Order: three solids, three affinities, white/black, four signature gradients.
 _RAW = {
     "Gryffindor": [
         ("scarlet", "Scarlet", 0xD8323D, None, "Classic scarlet"),
         ("garnet", "Garnet", 0xA51C47, None, "Deep jewel red"),
         ("coral", "Coral Flame", 0xF36A55, None, "Bright warm red"),
-        ("hufflepuff", "Hufflepuff Affinity", 0xD8323D, 0xF4C52C, "Scarlet with vivid gold"),
-        ("ravenclaw", "Ravenclaw Affinity", 0xD8323D, 0x4277DE, "Scarlet with a sapphire-blue accent"),
-        ("slytherin", "Slytherin Affinity", 0xD8323D, 0x2BB863, "Scarlet with an emerald-green accent"),
+        ("hufflepuff", "Hufflepuff Affinity", 0xD8323D, 0xF1C234, "Scarlet with vivid gold"),
+        ("ravenclaw", "Ravenclaw Affinity", 0xD8323D, 0x4F74D2, "Scarlet with a sapphire-blue accent"),
+        ("slytherin", "Slytherin Affinity", 0xD8323D, 0x3AAE66, "Scarlet with an emerald-green accent"),
         ("frost", "Rose Quartz", 0xE44959, 0xFFF0EE, "Red to ivory"),
         ("shadow", "Crimson Eclipse", 0xE63D52, 0x191219, "Red to near-black"),
         ("phoenix", "Phoenix Fire", 0xB92C24, 0xFF783D, "Crimson to flame orange"),
@@ -31,9 +31,9 @@ _RAW = {
         ("sunflower", "Sunflower", 0xEDB92F, None, "Classic golden yellow"),
         ("amber", "Amber", 0xCE8C1B, None, "Warm honey-gold"),
         ("buttercup", "Buttercup", 0xF5DE87, None, "Soft pale yellow"),
-        ("gryffindor", "Gryffindor Affinity", 0xEDB92F, 0xDE3948, "Gold with a vivid scarlet accent"),
-        ("ravenclaw", "Ravenclaw Affinity", 0xEDB92F, 0x347CE0, "Gold with a sapphire-blue accent"),
-        ("slytherin", "Slytherin Affinity", 0xEDB92F, 0x28B95F, "Gold with a vivid green accent"),
+        ("gryffindor", "Gryffindor Affinity", 0xEDB92F, 0xDD464B, "Gold with a vivid scarlet accent"),
+        ("ravenclaw", "Ravenclaw Affinity", 0xEDB92F, 0x4484D8, "Gold with a sapphire-blue accent"),
+        ("slytherin", "Slytherin Affinity", 0xEDB92F, 0x3DB55E, "Gold with a vivid green accent"),
         ("pearl", "Moonlit Honey", 0xE8B73F, 0xFFFBE9, "Honey to ivory"),
         ("shadow", "Golden Badger", 0xE9B72E, 0x1C1917, "Golden yellow to near-black"),
         ("nectar", "Apricot Nectar", 0xF4C44C, 0xF59358, "Yellow to apricot"),
@@ -45,9 +45,9 @@ _RAW = {
         ("sapphire", "Sapphire", 0x3878CF, None, "Classic sapphire blue"),
         ("royal", "Royal Blue", 0x4B54CB, None, "Rich indigo-blue"),
         ("glacier", "Glacier", 0x8CC9EF, None, "Soft icy blue"),
-        ("gryffindor", "Gryffindor Affinity", 0x3878CF, 0xDB344E, "Sapphire with a crimson-red accent"),
-        ("hufflepuff", "Hufflepuff Affinity", 0x3878CF, 0xF1C43F, "Sapphire with a vivid golden accent"),
-        ("slytherin", "Slytherin Affinity", 0x3878CF, 0x24B965, "Sapphire with an emerald-green accent"),
+        ("gryffindor", "Gryffindor Affinity", 0x3878CF, 0xD3415C, "Sapphire with a crimson-red accent"),
+        ("hufflepuff", "Hufflepuff Affinity", 0x3878CF, 0xE8BE4A, "Sapphire with a vivid golden accent"),
+        ("slytherin", "Slytherin Affinity", 0x3878CF, 0x30B56E, "Sapphire with an emerald-green accent"),
         ("silver", "Silver Wing", 0x428ED8, 0xE9F3FF, "Blue to silver-white"),
         ("shadow", "Midnight Raven", 0x547FE3, 0x13192A, "Blue to near-black"),
         ("nebula", "Astral Nebula", 0x416DDC, 0xA48BEA, "Blue to lavender"),
@@ -59,9 +59,9 @@ _RAW = {
         ("emerald", "Emerald", 0x29A24B, None, "Classic emerald green"),
         ("malachite", "Malachite", 0x00C878, None, "Bright jewel green"),
         ("sage", "Sage", 0x92BBA0, None, "Soft muted green"),
-        ("gryffindor", "Gryffindor Affinity", 0x29A24B, 0xDD3B49, "Emerald with a vivid scarlet accent"),
-        ("hufflepuff", "Hufflepuff Affinity", 0x29A24B, 0xF4C62D, "Emerald with a bright golden accent"),
-        ("ravenclaw", "Ravenclaw Affinity", 0x29A24B, 0x387CE1, "Emerald with a sapphire-blue accent"),
+        ("gryffindor", "Gryffindor Affinity", 0x29A24B, 0xD74751, "Emerald with a vivid scarlet accent"),
+        ("hufflepuff", "Hufflepuff Affinity", 0x29A24B, 0xECC738, "Emerald with a bright golden accent"),
+        ("ravenclaw", "Ravenclaw Affinity", 0x29A24B, 0x4082DB, "Emerald with a sapphire-blue accent"),
         ("silver", "Silver Serpent", 0x29A24B, 0xE5EBEA, "Green to silver-white"),
         ("shadow", "Forbidden Forest", 0x39BB79, 0x171D1B, "Green to near-black"),
         ("basilisk", "Basilisk", 0x178B55, 0xB9DB40, "Forest green to chartreuse"),

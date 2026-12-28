@@ -141,7 +141,7 @@ def _build_role_definitions() -> list[ManagedRoleDefinition]:
         ManagedRoleDefinition(
             key=ROLE_KEY_HEAD_STUDENT,
             name="Head Student",
-            color=0x9B59B6,
+            color=0x000000,  # Discord's default / no role colour (not a black override).
             group=ROLE_GROUP_MODERATION,
             mentionable=True,
             hoist=True,
